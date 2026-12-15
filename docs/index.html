@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#f7f1e6">
+    <title>烟花集 · 新年烟花市集</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="app">
+
+    <!-- ================= 顶栏 ================= -->
+    <header class="top">
+        <div class="brand">
+            <div class="logo">焰</div>
+            <div>
+                <div class="title serif">烟花集</div>
+                <div class="sub">NEW YEAR FIREWORKS</div>
+            </div>
+        </div>
+        <button class="icon-btn" id="btnTopCart" aria-label="购物车">🛍</button>
+    </header>
+
+    <!-- ================= 首页 ================= -->
+    <section class="view active" id="view-home">
+        <div class="hero">
+            <img class="photo" src="img/p21.jpg" alt="">
+            <canvas id="fireCanvas"></canvas>
+            <div class="veil"></div>
+            <div class="inner">
+                <span class="tag">2027 · 新年限定 · 送货上门</span>
+                <div>
+                    <h1 class="serif">把整片夜空<br>搬回<span>家门口</span></h1>
+                    <p>小年到元宵 · 22 款精选烟花 · 同城送货上门</p>
+                    <div class="cta-row">
+                        <button class="cta" data-jump="home-list">立即挑选</button>
+                        <button class="cta ghost" data-jump="box">试试盲盒 →</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-head">
+            <h2 class="serif">按规格挑选</h2>
+            <span class="more" id="countTip"></span>
+        </div>
+        <div class="chips" id="chips"></div>
+        <div class="grid" id="productGrid"></div>
+        <div class="footer-note">— 烟花集 · 点燃新年的第一束光 —</div>
+    </section>
+
+    <!-- ================= 盲盒 ================= -->
+    <section class="view" id="view-box">
+        <div class="box-hero">
+            <h2 class="serif">新年盲盒</h2>
+            <p>随机一盒，至少值回票价 · 拆开不退换</p>
+            <div class="tiers" style="grid-template-columns:1fr 1fr">
+                <button class="tier" data-tier="50"><b>¥50</b><span>小型 + 中型混合装</span></button>
+                <button class="tier" data-tier="100"><b>¥100</b><span>小 + 中 + 大混合装</span></button>
+            </div>
+        </div>
+        <div class="panel">
+            <h3 class="serif">盲盒规则</h3>
+            <p class="muted">1. ¥50 从「小型 + 中型」里随机组合，¥100 为「小型 + 中型 + 大型」混合装，保证市场价不低于档位；<br>
+                2. 抽中即生成订单，可在「我的订单」查看；<br>
+                3. 盲盒商品不参与拼单折扣，售罄商品不会进入奖池。</p>
+        </div>
+        <div class="panel">
+            <h3 class="serif">我的盲盒战绩</h3>
+            <div id="boxHistory" class="muted">还没有开过盲盒，试试 ¥19 的手气？</div>
+        </div>
+    </section>
+
+    <!-- ================= 拼单 ================= -->
+    <section class="view" id="view-group">
+        <div class="section-head">
+            <h2 class="serif">好友拼单</h2>
+            <span class="more">2 人成团 · 9 折</span>
+        </div>
+        <div class="panel" style="margin-top:4px">
+            <h3 class="serif">发起一个拼单</h3>
+            <p class="muted">选一款烟花，生成拼单码发给朋友，满 2 人自动 9 折。</p>
+            <button class="btn gold" id="btnCreateGroup" style="margin-top:12px;width:100%">＋ 发起拼单</button>
+        </div>
+        <div class="section-head"><h2 class="serif">进行中的拼单</h2></div>
+        <div id="groupList"></div>
+    </section>
+
+    <!-- ================= 购物车 ================= -->
+    <section class="view" id="view-cart">
+        <div class="section-head">
+            <h2 class="serif">购物车</h2>
+            <span class="more" id="cartCount"></span>
+        </div>
+        <div class="panel" id="cartPanel" style="margin-top:4px"></div>
+        <div class="cart-foot" id="cartFoot" style="display:none">
+            <div class="sum">合计 <b id="cartTotal">¥0</b></div>
+            <button class="btn" id="btnCheckout">去结算</button>
+        </div>
+    </section>
+
+    <!-- ================= 我的 ================= -->
+    <section class="view" id="view-mine">
+        <div class="me-card">
+            <div class="ava" id="meAva">焰</div>
+            <div>
+                <div class="nm serif" id="meName">新年快乐</div>
+                <div class="ds" id="meDesc">登录后可同步订单 · 本机演示模式</div>
+            </div>
+        </div>
+        <div class="menu">
+            <div class="row" data-jump="orders"><div class="l"><span>📦</span>我的订单</div><span class="chev" id="orderCount">›</span></div>
+            <div class="row" data-jump="box"><div class="l"><span>🎁</span>我的盲盒</div><span class="chev">›</span></div>
+            <div class="row" data-jump="group"><div class="l"><span>👥</span>我的拼单</div><span class="chev">›</span></div>
+        </div>
+        <div class="footer-note">— 烟花集 · 2027 新年 —</div>
+    </section>
+
+    <!-- ================= 订单 ================= -->
+    <section class="view" id="view-orders">
+        <div class="section-head">
+            <h2 class="serif">我的订单</h2>
+            <span class="more" id="orderSummary"></span>
+        </div>
+        <div id="orderList"></div>
+    </section>
+
+    <!-- ================= 底部导航 ================= -->
+    <nav class="tabbar" id="tabbar">
+        <button class="tab on" data-view="home"><span class="ico">🏮</span>首页</button>
+        <button class="tab" data-view="box"><span class="ico">🎁</span>盲盒</button>
+        <button class="tab" data-view="group"><span class="ico">👥</span>拼单</button>
+        <button class="tab" data-view="cart"><span class="ico">🛍</span>购物车<span class="badge" id="cartBadge" style="display:none">0</span></button>
+        <button class="tab" data-view="mine"><span class="ico">🐰</span>我的</button>
+    </nav>
+
+    <!-- ================= 弹层：结算 ================= -->
+    <div class="mask" id="checkoutMask">
+        <div class="sheet">
+            <div class="head">
+                <h3 class="serif">确认订单</h3>
+                <button class="close" data-close="checkoutMask">✕</button>
+            </div>
+            <div class="field"><label>收货人</label><input id="coName" placeholder="怎么称呼你"></div>
+            <div class="field"><label>手机号</label><input id="coPhone" inputmode="numeric" placeholder="用于配送联系"></div>
+            <div class="field"><label>收货地址</label><textarea id="coAddr" rows="2" placeholder="小区 / 门牌号，城区内当晚送达"></textarea></div>
+            <div class="field"><label>备注（选填）</label><input id="coNote" placeholder="例如：晚上 8 点后送"></div>
+            <div class="cart-foot" style="position:static;margin:8px 0 0;box-shadow:none;background:transparent;border:none;padding:8px 0 0">
+                <div class="sum">应付 <b id="coTotal">¥0</b></div>
+                <button class="btn" id="btnSubmitOrder">提交订单</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 弹层：盲盒结果 ================= -->
+    <div class="mask" id="boxMask">
+        <div class="sheet">
+            <div class="result">
+                <div class="glow"><img id="boxImg" alt=""></div>
+                <div class="nm serif" id="boxName"></div>
+                <div class="val" id="boxValue"></div>
+                <div class="tip" id="boxTip"></div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:18px">
+                <button class="btn ghost" style="flex:1" data-close="boxMask">收下</button>
+                <button class="btn gold" style="flex:1" id="btnBoxAgain">再开一个</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 弹层：发起拼单 ================= -->
+    <div class="mask" id="groupMask">
+        <div class="sheet">
+            <div class="head">
+                <h3 class="serif">发起拼单</h3>
+                <button class="close" data-close="groupMask">✕</button>
+            </div>
+            <div class="field">
+                <label>选择烟花</label>
+                <select id="gProduct" style="width:100%;padding:12px 14px;border-radius:13px;border:1px solid var(--line);background:var(--cream)"></select>
+            </div>
+            <div class="field"><label>数量</label><input id="gQty" type="number" min="1" max="9" value="2"></div>
+            <div class="field"><label>你的称呼</label><input id="gName" placeholder="例如：小林"></div>
+            <button class="btn gold" id="btnSubmitGroup" style="width:100%;margin-top:6px">生成拼单码</button>
+        </div>
+    </div>
+
+    <!-- ================= 弹层：加入拼单 ================= -->
+    <div class="mask" id="joinMask">
+        <div class="sheet">
+            <div class="head">
+                <h3 class="serif">好友邀请你拼单</h3>
+                <button class="close" data-close="joinMask">✕</button>
+            </div>
+            <div id="joinInfo" class="muted"></div>
+            <div class="field" style="margin-top:12px"><label>你的称呼</label><input id="joinName" placeholder="留个名字，方便对方看到"></div>
+            <button class="btn" id="btnJoinGroup" style="width:100%">加入拼单</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+</div>
+
+<script src="js/mock-api.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
