@@ -1,0 +1,10 @@
+node_modules/
+data/
+*.log
+img_review/
+img_new/
+img_prod/
+img_doc_old/
+img_pay/
+tools/
+qr.png

@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: fireworks-shop
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.mjs
+    healthCheckPath: /
+    envVars:
+      - key: ADMIN_PWD
+        value: "8888"
+      - key: NODE_VERSION
+        value: "22"

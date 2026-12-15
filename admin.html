@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#f7f1e6">
+    <title>商家管理端 · 烟花集</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { padding-bottom: 40px; }
+
+        /* 登录门 */
+        .gate {
+            position: fixed; inset: 0; z-index: 90;
+            display: grid; place-items: center; padding: 24px;
+            background: linear-gradient(160deg, #2a1410, #4a1d16 55%, #1d100c);
+        }
+        .gate .box {
+            width: 100%; max-width: 360px; text-align: center; color: #f7e9cd;
+            background: rgba(255, 255, 255, .06); border: 1px solid rgba(232, 200, 119, .3);
+            border-radius: 26px; padding: 30px 24px 24px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 30px 70px -30px rgba(0, 0, 0, .8);
+        }
+        .gate .mark {
+            width: 54px; height: 54px; margin: 0 auto 14px; border-radius: 16px;
+            display: grid; place-items: center; font-size: 22px; font-weight: 700;
+            color: #3a2408; background: linear-gradient(135deg, #f7dfa4, #c19a3f);
+            box-shadow: 0 12px 26px -14px rgba(232, 200, 119, .9);
+        }
+        .gate h1 { font-size: 21px; letter-spacing: .08em; }
+        .gate p { font-size: 12px; color: rgba(247, 233, 205, .6); margin: 6px 0 20px; }
+        .gate input {
+            width: 100%; height: 46px; border-radius: 12px; padding: 0 14px;
+            border: 1px solid rgba(232, 200, 119, .35); background: rgba(255, 255, 255, .1);
+            color: #fff; font-size: 15px; outline: none; text-align: center; letter-spacing: .2em;
+        }
+        .gate input::placeholder { letter-spacing: 0; color: rgba(255, 255, 255, .4); }
+        .gate button {
+            width: 100%; height: 46px; margin-top: 12px; border-radius: 12px;
+            font-size: 15px; font-weight: 600; color: #3a2408; cursor: pointer;
+            background: linear-gradient(135deg, #f7dfa4, #c19a3f);
+        }
+        .gate .err { color: #ffb4a8; font-size: 12.5px; height: 18px; margin-top: 10px; }
+        .gate a { display: inline-block; margin-top: 16px; font-size: 12px; color: rgba(247, 233, 205, .55); }
+
+        .admin-top { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 0; }
+        .admin-top .t h1 { font-size: 20px; letter-spacing: .06em; }
+        .admin-top .t p { font-size: 11px; color: var(--ink-3); letter-spacing: .18em; margin-top: 2px; }
+        .admin-top .out {
+            font-size: 12px; padding: 7px 12px; border-radius: 999px;
+            border: 1px solid var(--line); color: var(--ink-2); background: var(--paper);
+        }
+        .order-row { padding: 10px 0; border-bottom: 1px dashed var(--line); }
+        .order-row:last-child { border-bottom: none; }
+        .order-row .l1 { display: flex; justify-content: space-between; font-size: 12.5px; }
+        .order-row .l2 { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+        .tag-mini { font-size: 10px; padding: 2px 7px; border-radius: 999px; background: var(--cream-2); color: var(--ink-2); }
+    </style>
+</head>
+<body>
+
+<!-- ============ 密码门 ============ -->
+<div class="gate" id="gate">
+    <div class="box">
+        <div class="mark">📊</div>
+        <h1 class="serif">商家管理端</h1>
+        <p>烟花集 · 经营看板</p>
+        <input id="pwd" type="password" inputmode="numeric" placeholder="请输入管理密码" autocomplete="off">
+        <button id="btnLogin">进 入</button>
+        <div class="err" id="err"></div>
+        <a href="/">← 返回顾客端</a>
+    </div>
+</div>
+
+<!-- ============ 后台内容 ============ -->
+<div id="main" style="display:none">
+    <div class="admin-top">
+        <div class="t">
+            <h1 class="serif">经营看板</h1>
+            <p>MERCHANT CONSOLE</p>
+        </div>
+        <button class="out" id="btnLogout">退出</button>
+    </div>
+
+    <div class="panel" id="stats">
+        <div class="muted">加载中…</div>
+    </div>
+
+    <div class="panel" style="overflow:auto">
+        <h3 class="serif">各商品销量与利润</h3>
+        <table class="admin-table" id="table"></table>
+    </div>
+
+    <div class="panel">
+        <h3 class="serif">库存管理</h3>
+        <div id="stockList"></div>
+    </div>
+
+    <div class="panel">
+        <h3 class="serif">最近订单</h3>
+        <div id="orders"></div>
+    </div>
+
+    <div class="panel">
+        <button class="btn ghost" id="btnReset" style="width:100%">重置演示数据（库存恢复 20）</button>
+    </div>
+
+    <div class="footer-note">— 烟花集 · 商家管理端 —</div>
+</div>
+
+<script>
+(function () {
+    var $ = function (s) { return document.querySelector(s); };
+    var pwd = sessionStorage.getItem('fw_admin_pwd') || '';
+
+    function money(n) { return '¥' + (Math.round(Number(n) * 100) / 100); }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+    function api(path, options) {
+        options = options || {};
+        options.headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
+        if (options.body && typeof options.body !== 'string') options.body = JSON.stringify(options.body);
+        return fetch(path, options).then(function (r) { return r.json(); });
+    }
+
+    /* ---------- 登录 ---------- */
+    function login(withPwd) {
+        api('api/admin/summary?pwd=' + encodeURIComponent(withPwd)).then(function (j) {
+            if (j.code !== 0) {
+                if (!pwd) { $('#err').textContent = j.msg; }
+                else { sessionStorage.removeItem('fw_admin_pwd'); pwd = ''; showGate(); }
+                return;
+            }
+            pwd = withPwd;
+            sessionStorage.setItem('fw_admin_pwd', pwd);
+            $('#gate').style.display = 'none';
+            $('#main').style.display = 'block';
+            render(j.data);
+            loadOrders();
+        });
+    }
+
+    function showGate() { $('#gate').style.display = 'grid'; $('#main').style.display = 'none'; }
+
+    $('#btnLogin').addEventListener('click', function () {
+        var v = $('#pwd').value.trim();
+        if (!v) { $('#err').textContent = '请输入密码'; return; }
+        $('#err').textContent = '';
+        login(v);
+    });
+    $('#pwd').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#btnLogin').click(); });
+
+    $('#btnLogout').addEventListener('click', function () {
+        sessionStorage.removeItem('fw_admin_pwd');
+        pwd = '';
+        $('#pwd').value = '';
+        showGate();
+    });
+
+    /* ---------- 看板 ---------- */
+    function render(d) {
+        $('#stats').innerHTML =
+            '<div class="stat-row">' +
+                '<div class="stat-box"><b>' + money(d.total.revenue) + '</b><span>总销售额</span></div>' +
+                '<div class="stat-box"><b>' + money(d.total.costAmount) + '</b><span>总成本</span></div>' +
+                '<div class="stat-box"><b>' + money(d.total.profit) + '</b><span>总利润</span></div>' +
+            '</div>' +
+            '<div class="stat-row">' +
+                '<div class="stat-box"><b>' + d.total.sold + '</b><span>售出件数</span></div>' +
+                '<div class="stat-box"><b>' + d.orders + '</b><span>订单数</span></div>' +
+                '<div class="stat-box"><b>' + d.groups + '</b><span>拼单数</span></div>' +
+            '</div>';
+
+        $('#table').innerHTML =
+            '<thead><tr><th>商品</th><th>售价</th><th>成本</th><th>已售</th><th>销售额</th><th>利润</th></tr></thead>' +
+            '<tbody>' + d.rows.map(function (r) {
+                return '<tr><td>' + esc(r.name) + '</td><td>' + r.price + '</td><td>' + r.cost + '</td><td>' +
+                    r.sold + '</td><td>' + Math.round(r.revenue) + '</td><td>' + Math.round(r.profit) + '</td></tr>';
+            }).join('') +
+            '<tr class="total"><td>合计</td><td>—</td><td>' + d.total.costAmount + '</td><td>' + d.total.sold +
+            '</td><td>' + Math.round(d.total.revenue) + '</td><td>' + Math.round(d.total.profit) + '</td></tr></tbody>';
+
+        $('#stockList').innerHTML = d.rows.map(function (r) {
+            return '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line)">' +
+                '<span>' + esc(r.name) + (r.stock <= 0 ? ' <span style="color:var(--red);font-size:11px">售罄</span>' : '') + '</span>' +
+                '<span style="display:flex;align-items:center;gap:8px">' +
+                    '<button data-stock="' + r.id + '" data-delta="-1" style="width:26px;height:26px;border-radius:8px;background:var(--cream-2)">−</button>' +
+                    '<b style="min-width:28px;text-align:center">' + r.stock + '</b>' +
+                    '<button data-stock="' + r.id + '" data-delta="1" style="width:26px;height:26px;border-radius:8px;background:var(--cream-2)">＋</button>' +
+                '</span>' +
+            '</div>';
+        }).join('');
+
+        $('#stockList').querySelectorAll('[data-stock]').forEach(function (b) {
+            b.addEventListener('click', function () {
+                api('api/admin/stock', {
+                    method: 'POST',
+                    body: { id: b.getAttribute('data-stock'), delta: Number(b.getAttribute('data-delta')), pwd: pwd }
+                }).then(function (j) {
+                    if (j.code !== 0) { alert(j.msg); return; }
+                    login(pwd);
+                });
+            });
+        });
+    }
+
+    /* ---------- 订单 ---------- */
+    function loadOrders() {
+        api('api/admin/orders?pwd=' + encodeURIComponent(pwd)).then(function (j) {
+            var list = j.data || [];
+            if (!list.length) { $('#orders').innerHTML = '<div class="muted">还没有订单</div>'; return; }
+            $('#orders').innerHTML = list.slice(0, 12).map(function (o) {
+                var items = o.items.map(function (it) { return it.name + '×' + it.qty; }).join('、');
+                return '<div class="order-row">' +
+                    '<div class="l1"><span>' + esc(o.no) + ' · ' + esc(o.name) + '</span>' +
+                        '<span>' + money(o.total) + ' <span class="tag-mini">' + esc(o.status) + '</span></span></div>' +
+                    '<div class="l2">' + esc(items) + '</div>' +
+                    '<div class="l2">' + esc(o.phone) + ' · ' + esc(o.addr) + ' · ' + esc(o.time) + '</div>' +
+                '</div>';
+            }).join('');
+        });
+    }
+
+    /* ---------- 重置 ---------- */
+    $('#btnReset').addEventListener('click', function () {
+        if (!confirm('确定重置？订单、拼单、库存都会恢复初始状态。')) return;
+        api('api/admin/reset', { method: 'POST', body: { pwd: pwd } }).then(function (j) {
+            alert(j.code === 0 ? '已重置' : j.msg);
+            login(pwd);
+        });
+    });
+
+    /* ---------- 启动 ---------- */
+    if (pwd) { login(pwd); } else { showGate(); }
+})();
+</script>
+</body>
+</html>
